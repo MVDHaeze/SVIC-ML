@@ -5,3 +5,6 @@ __pycache__/
 .venv/
 scripts/
 notebooks/
+.env
+secret/
+Caddyfile

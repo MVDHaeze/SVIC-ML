@@ -2,7 +2,18 @@ import io
 from contextlib import asynccontextmanager
 from typing import List
 import torch
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+import secrets
+from fastapi import (
+    FastAPI,
+    File,
+    HTTPException,
+    Request,
+    UploadFile,
+    Depends,
+    Header,
+    Security,
+)
+from fastapi.security import APIKeyHeader
 from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 from svic.data import val_transform
@@ -12,6 +23,23 @@ from svic.constants import *
 
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 state = {}
+
+
+def _load_api_key() -> str:
+    path = os.environ.get("API_KEY_FILE")
+    key = Path(path).read_text().strip() if path else os.environ.get("API_KEY", "")
+    if len(key) < 32:
+        raise RuntimeError("API key missing or too short (min 32 chars)")
+    return key
+
+
+API_KEY = _load_api_key()
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def require_api_key(key: str | None = Security(api_key_header)):
+    if not key or not secrets.compare_digest(key, API_KEY):
+        raise HTTPException(status_code=401, detail="Invalid or missing API key")
 
 
 @asynccontextmanager
@@ -96,17 +124,17 @@ def root():
     return {"status": "ok"}
 
 
-@app.get("/device")
+@app.get("/health", include_in_schema=False)
 def health():
     return {"status": "ok", "device": str(state["device"])}
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(require_api_key)])
 def predict(file: UploadFile = File(...)):
     return classify(file)
 
 
-@app.post("/predict/batch")
+@app.post("/predict/batch", dependencies=[Depends(require_api_key)])
 def predict_batch(files: List[UploadFile] = File(...)):
     if len(files) > MAX_FILES:
         raise HTTPException(status_code=413, detail=f"Too many files (max {MAX_FILES})")

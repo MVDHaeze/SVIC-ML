@@ -1,13 +1,20 @@
 import os
-import pathlib as p
+from pathlib import Path
 import random
 
 # DIR
-ROOT_DIR = next(
-    parent
-    for parent in p.Path(__file__).resolve().parents
-    if (parent / "pyproject.toml").exists()
-)
+_env_root = os.environ.get("ROOT_DIR")
+if _env_root:
+    ROOT_DIR = Path(_env_root)
+else:
+    ROOT_DIR = next(
+        (
+            p
+            for p in Path(__file__).resolve().parents
+            if (p / "pyproject.toml").exists()
+        ),
+        Path.cwd(),
+    )
 KAGGLE_DATA_IN = "dansbecker/food-101"
 DATA_RAW_DIR = ROOT_DIR / "data/01_raw"
 DATA_IMG_DIR = DATA_RAW_DIR / "food-101/food-101/images"

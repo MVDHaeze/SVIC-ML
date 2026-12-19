@@ -1,6 +1,7 @@
 data/01_*
 data/02_*
-
+secrets/
+Caddyfile
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
