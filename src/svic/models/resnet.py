@@ -8,7 +8,8 @@ import os
 class ResNetBinClass(nn.Module):
     def __init__(self, pretrained=True):
         super().__init__()
-        self.net = models.resnet18(weights="DEFAULT")
+        weights = models.ResNet18_Weights.DEFAULT if pretrained else None
+        self.net = models.resnet18(weights=weights)
         self.net.fc = nn.Linear(self.net.fc.in_features, 1)
 
     def forward(self, x):
@@ -17,6 +18,8 @@ class ResNetBinClass(nn.Module):
 
 def load_model(device):
     model = ResNetBinClass(pretrained=False).to(device)
-    model.load_state_dict(torch.load(MODEL_PATH, map_location=device))
+    model.load_state_dict(
+        torch.load(MODEL_PATH, map_location=device, weights_only=True)
+    )
     model.eval()
     return model

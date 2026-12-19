@@ -91,6 +91,11 @@ def classify(file: UploadFile) -> dict:
     }
 
 
+@app.get("/")
+def root():
+    return {"status": "ok"}
+
+
 @app.get("/device")
 def health():
     return {"status": "ok", "device": str(state["device"])}

@@ -1,19 +1,26 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
+
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
 WORKDIR /app
-ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PYTHON=/usr/local/bin/python \
+    PATH="/app/.venv/bin:$PATH" \
+    MODEL_PATH=/app/models/best_model.pt
 
-# CPU-only PyTorch (much smaller than the default CUDA build)
-RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --frozen --no-install-project --no-cache --extra cpu
 
 COPY src/ src/
-COPY best_cnn.pt .
+RUN uv sync --frozen --no-cache --extra cpu
 
-RUN useradd -m appuser && chown -R appuser /app
+COPY models/best_model.pt models/best_model.pt
+RUN useradd -m appuser
 USER appuser
 
 EXPOSE 8000
-CMD ["uvicorn", "src.api:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "svic.api.api:app", "--host", "0.0.0.0", "--port", "8000"]
