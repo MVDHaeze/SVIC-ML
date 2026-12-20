@@ -1,7 +1,7 @@
 # Silicon Valley Image Classifier
 
 A binary image classifier based on the Seefood app developped by Jian Yang in [the TV-show *Silicon Valley*](https://www.youtube.com/watch?v=6ViobQys1iQ)  
-The classifier was just a pretext, **my goal** was to experiment more with FastAPI, Docker and AWS (Lambda, S3) to get experience with how ML models work in production. Ultimately, it helps me to develop some skills in DevOps with implementing a CI/CD pipeline from Github Actions.  
+The classifier was just a pretext, **my goal** was to experiment more with FastAPI and Docker.
 
 The demo in itself is a fine-tuned ResNet18 (PyTorch), served with FastAPI in Docker, with a small Streamlit app for taking a photo from your phone.
 Starting with a basic CNN to play around but ended up with the ImageNet pretrained NN ResNet18 with good result. I did not try a deeper NN (like ResNet50 or more (due to lower end on premises GPU - *aka a RTX2060*)). In the end:
