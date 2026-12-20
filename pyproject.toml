@@ -26,6 +26,7 @@ dependencies = [
     "jupyterlab-widgets==3.0.17",
     "kagglehub==1.0.3",
     "kagglesdk==0.1.40",
+    "mangum>=0.22.0",
     "matplotlib-inline==0.2.2",
     "nest-asyncio2==1.7.4",
     "packaging==26.4",
