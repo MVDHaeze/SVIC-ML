@@ -26,4 +26,4 @@ COPY --from=builder /app/.venv /app/.venv
 COPY models/best_model.pt /app/models/best_model.pt
 
 EXPOSE 8080
-CMD ["uvicorn", "svic.api.main:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uvicorn", "svic.api.api:app", "--host", "0.0.0.0", "--port", "8080"]
